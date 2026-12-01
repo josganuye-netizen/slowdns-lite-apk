@@ -66,8 +66,8 @@ jobs:
           cd /tmp/hev
           find . -name "cc.h" -exec sed -i 's/typedef __kernel_fd_set fd_set;/\/\/ typedef __kernel_fd_set fd_set;/g' {} +
           sed -i 's/-lpthread//g' Makefile
-          make CC="$CC" AR="$TOOLCHAIN/bin/llvm-ar" RANLIB="$TOOLCHAIN/bin/llvm-ranlib" -j$(nproc)
-          cp bin/libhev-socks5-tunnel.so ${{ github.workspace }}/app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
+          make CC="$CC" AR="$TOOLCHAIN/bin/llvm-ar" RANLIB="$TOOLCHAIN/bin/llvm-ranlib" STRIP="$TOOLCHAIN/bin/llvm-strip" -j$(nproc)
+          cp bin/hev-socks5-tunnel ${{ github.workspace }}/app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
 
       - name: Assemble Debug APK
         run: gradle assembleDebug --no-daemon
