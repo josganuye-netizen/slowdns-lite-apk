@@ -25,10 +25,12 @@ class SlowDnsVpnService : VpnService() {
             return START_NOT_STICKY
         }
 
+        stopTunnels()
+
         Thread {
             try {
                 startDnstt(dns, pubkey, ns)
-                Thread.sleep(1000)
+                Thread.sleep(1200)
                 startVpnAndTun(socksTarget)
             } catch (e: Exception) {
                 LogBus.append("ERROR: ${e.message}")
@@ -47,11 +49,14 @@ class SlowDnsVpnService : VpnService() {
         dnsttProcess = pb.start()
 
         Thread {
-            BufferedReader(InputStreamReader(dnsttProcess!!.inputStream)).use { reader ->
-                var line: String?
-                while (reader.readLine().also { line = it } != null) {
-                    LogBus.append("DNSTT: $line")
+            try {
+                BufferedReader(InputStreamReader(dnsttProcess!!.inputStream)).use { reader ->
+                    var line: String?
+                    while (reader.readLine().also { line = it } != null) {
+                        LogBus.append("DNSTT: $line")
+                    }
                 }
+            } catch (_: Exception) {
             }
         }.start()
     }
@@ -88,13 +93,32 @@ class SlowDnsVpnService : VpnService() {
         val pb = ProcessBuilder(tunBin, cfgFile.absolutePath, fd.toString())
         pb.redirectErrorStream(true)
         tunProcess = pb.start()
+
         LogBus.append("VPN aktif -> SOCKS5 $host:$port")
     }
 
+    private fun stopTunnels() {
+        try {
+            tunProcess?.destroyForcibly()
+        } catch (_: Exception) {
+        }
+        tunProcess = null
+
+        try {
+            dnsttProcess?.destroyForcibly()
+        } catch (_: Exception) {
+        }
+        dnsttProcess = null
+
+        try {
+            vpnInterface?.close()
+        } catch (_: Exception) {
+        }
+        vpnInterface = null
+    }
+
     override fun onDestroy() {
-        tunProcess?.destroy()
-        dnsttProcess?.destroy()
-        vpnInterface?.close()
+        stopTunnels()
         super.onDestroy()
     }
 }
