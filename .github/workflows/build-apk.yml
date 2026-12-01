@@ -61,6 +61,11 @@ jobs:
           NDK=$ANDROID_HOME/ndk/26.3.11579264
           TOOLCHAIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64
           CC=$TOOLCHAIN/bin/aarch64-linux-android24-clang
+          mkdir -p /tmp/ld-wrap
+          printf '#!/bin/sh\nargs=""\nfor a in "$@"; do [ "$a" != "-lpthread" ] && args="$args \\"$a\\"" ; done\neval exec "$REAL_LD" $args\n' > /tmp/ld-wrap/ld
+          chmod +x /tmp/ld-wrap/ld
+          export REAL_LD=$TOOLCHAIN/bin/ld.lld
+          export PATH="/tmp/ld-wrap:$PATH"
           rm -rf /tmp/hev
           git clone --depth 1 --recursive https://github.com/heiher/hev-socks5-tunnel.git /tmp/hev
           cd /tmp/hev
