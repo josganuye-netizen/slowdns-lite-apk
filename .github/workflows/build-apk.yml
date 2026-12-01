@@ -60,10 +60,11 @@ jobs:
         run: |
           NDK=$ANDROID_HOME/ndk/26.3.11579264
           TOOLCHAIN=$NDK/toolchains/llvm/prebuilt/linux-x86_64
-          CC="$TOOLCHAIN/bin/aarch64-linux-android24-clang -Dfd_set=hev_fd_set"
+          CC=$TOOLCHAIN/bin/aarch64-linux-android24-clang
           rm -rf /tmp/hev
           git clone --depth 1 --recursive https://github.com/heiher/hev-socks5-tunnel.git /tmp/hev
           cd /tmp/hev
+          find . -name "cc.h" -exec sed -i 's/typedef __kernel_fd_set fd_set;/\/\/ typedef __kernel_fd_set fd_set;/g' {} +
           make CC="$CC" AR="$TOOLCHAIN/bin/llvm-ar" RANLIB="$TOOLCHAIN/bin/llvm-ranlib" -j$(nproc)
           cp bin/libhev-socks5-tunnel.so ${{ github.workspace }}/app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
 
