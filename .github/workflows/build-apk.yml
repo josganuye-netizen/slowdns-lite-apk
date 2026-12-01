@@ -70,7 +70,7 @@ jobs:
           cp bin/hev-socks5-tunnel ${{ github.workspace }}/app/src/main/jniLibs/arm64-v8a/libhev-socks5-tunnel.so
 
       - name: Assemble Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
