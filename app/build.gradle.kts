@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.custom.slowdns"
-    compileSdk = 35
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.custom.slowdns"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 34
         versionCode = 1
         versionName = "1.0"
 
